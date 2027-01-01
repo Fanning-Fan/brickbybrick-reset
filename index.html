@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09111a" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Traffic controller PWA connecting Python Tutor, Exercism, freeCodeCamp, CS50x & MDN into 50-minute Zero-AI daily sessions." />
+  <title>BrickByBrick — Zero-AI Study Controller</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <img src="./icons/favicon.svg" alt="BrickByBrick" class="brand-logo" />
+        <div>
+          <div class="brand-title">
+            BrickByBrick <span class="phase-pill" id="header-phase-pill">Phase 1</span>
+          </div>
+          <div class="brand-sub" id="header-sub">Traffic Controller • Not a Replacement</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="install-btn hidden" id="btn-install-pwa" title="Install on Phone">📲 Install</button>
+        <div class="streak-chip" title="Completed Sessions">
+          🔥 <span id="header-done-count">0</span>/40
+        </div>
+        <button class="icon-btn" id="btn-theme-toggle" aria-label="Toggle theme" title="Toggle Dark/Light">🌙</button>
+      </div>
+    </header>
+
+    <!-- Language & Pace Quick Bar -->
+    <div class="control-strip">
+      <div class="seg-group" role="group" aria-label="Locked Language">
+        <button class="seg-btn active" data-lang="cpp" id="lang-cpp">C++ (UP CS)</button>
+        <button class="seg-btn" data-lang="py" id="lang-py">Python</button>
+        <button class="seg-btn" data-lang="js" id="lang-js">JS (Web/POS)</button>
+      </div>
+      <button class="mode-toggle" id="btn-streak-saver" title="Busy exam or pickleball day? Switch to 20-min Streak Saver">
+        ⚡ <span id="mode-label">Normal (50m)</span>
+      </button>
+    </div>
+
+    <!-- Quick Launch Dock for the 4 Core Platforms -->
+    <div class="platform-dock" aria-label="Core Learning Platforms">
+      <a href="https://pythontutor.com/cpp.html" target="_blank" rel="noopener" class="dock-pill" id="dock-pt">🔍 Python Tutor</a>
+      <a href="https://exercism.org/dashboard" target="_blank" rel="noopener" class="dock-pill">🏋️ Exercism</a>
+      <a href="https://www.freecodecamp.org/learn" target="_blank" rel="noopener" class="dock-pill">🏕️ freeCodeCamp</a>
+      <a href="https://developer.mozilla.org/en-US/" target="_blank" rel="noopener" class="dock-pill">📖 MDN Docs</a>
+    </div>
+
+    <!-- ==================== TAB 1: TODAY'S BITE-SIZED SESSION ==================== -->
+    <main id="view-today" class="view-section">
+      <!-- Day Selector Navigator -->
+      <div class="day-nav-card">
+        <button class="nav-arrow" id="btn-prev-day" aria-label="Previous Day">◀</button>
+        <div class="day-nav-center">
+          <div class="day-kicker" id="today-kicker">WEEK 1 • DAY 1 OF 40</div>
+          <div class="day-heading" id="today-title">Integer Division, Modulo &amp; Types</div>
+        </div>
+        <button class="nav-arrow" id="btn-next-day" aria-label="Next Day">▶</button>
+      </div>
+
+      <!-- Focus Countdown Timer Card -->
+      <section class="card timer-card">
+        <div class="timer-top">
+          <div>
+            <div class="section-tag">⏱️ STEP TIMER (NO AI / NO AUTOCOMPLETE)</div>
+            <div class="timer-presets" id="timer-presets">
+              <button class="preset-btn active" data-mins="10" id="preset-trace">1. Trace (10m)</button>
+              <button class="preset-btn" data-mins="30" id="preset-code">2. Cold Code (30m)</button>
+              <button class="preset-btn" data-mins="10" id="preset-log">3. Log Gap (10m)</button>
+            </div>
+          </div>
+          <div class="timer-display" id="timer-display">10:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-primary" id="btn-timer-start">▶ Start Timer</button>
+          <button class="btn-ghost" id="btn-timer-reset">↺ Reset</button>
+        </div>
+      </section>
+
+      <!-- STEP 1: 10-MIN TRACE PREDICTOR -> LAUNCHES PYTHON TUTOR -->
+      <section class="card step-card" id="card-step-1">
+        <div class="step-header">
+          <div>
+            <span class="step-badge badge-trace" id="badge-time-1">STEP 1 • 10 MIN • PYTHONTUTOR.COM</span>
+            <h2 class="step-title">Predict First, Then Visualize Memory</h2>
+          </div>
+          <label class="check-pill">
+            <input type="checkbox" id="chk-step-trace" />
+            <span>Done</span>
+          </label>
+        </div>
+        <p class="step-desc" id="trace-prompt">What does this print?</p>
+        <pre class="code-box"><code id="trace-code"></code></pre>
+
+        <div class="predict-row">
+          <input type="text" id="input-trace-guess" class="text-input" placeholder="Type exact output prediction first..." autocomplete="off" />
+          <button class="btn-accent" id="btn-reveal-trace">Check</button>
+        </div>
+
+        <div class="trace-actions-row">
+          <a class="link-chip" id="link-pythontutor-preload" href="https://pythontutor.com/cpp.html" target="_blank" rel="noopener">
+            🔍 Load Snippet in Python Tutor (Live Memory Boxes) ↗
+          </a>
+        </div>
+
+        <div class="trace-feedback hidden" id="trace-feedback">
+          <div class="feedback-expected"><strong>Actual Output:</strong> <code id="trace-expected"></code></div>
+          <p class="feedback-why" id="trace-explanation"></p>
+        </div>
+      </section>
+
+      <!-- STEP 2: 30-MIN COLD CODE DRILL -> LAUNCHES EXERCISM / FREECODECAMP / MDN -->
+      <section class="card step-card" id="card-step-2">
+        <div class="step-header">
+          <div>
+            <span class="step-badge badge-code" id="badge-time-2">STEP 2 • 30–35 MIN • REAL PLATFORMS</span>
+            <h2 class="step-title" id="drill-title">Cold Coding Drill</h2>
+          </div>
+          <label class="check-pill">
+            <input type="checkbox" id="chk-step-code" />
+            <span>Done</span>
+          </label>
+        </div>
+
+        <div class="rule-callout">
+          🚫 <strong>Cold Rules:</strong> Solve on Exercism / freeCodeCamp / local IDE with autocomplete OFF. Stuck 10+ mins? Open MDN / Docs below—never AI chat.
+        </div>
+
+        <p class="drill-task" id="drill-task-text"></p>
+
+        <!-- Multi-Platform Options Box -->
+        <div class="platform-choices" id="platform-choices">
+          <a class="plat-card plat-exercism" id="link-exercism" href="https://exercism.org/dashboard" target="_blank" rel="noopener">
+            <div class="plat-tag">OPTION A • AUTOMATED TESTS</div>
+            <div class="plat-name" id="lbl-exercism">🏋️ Solve on Exercism ↗</div>
+          </a>
+          <a class="plat-card plat-fcc" id="link-fcc" href="https://www.freecodecamp.org/learn" target="_blank" rel="noopener">
+            <div class="plat-tag">OPTION B • GUIDED / VISUAL</div>
+            <div class="plat-name" id="lbl-fcc">🏕️ freeCodeCamp / CS50x Alternative ↗</div>
+          </a>
+        </div>
+
+        <div class="docs-bar">
+          <span class="docs-lbl">📖 Stuck 10m? Read Docs First:</span>
+          <a class="doc-pill" id="link-mdn" href="https://developer.mozilla.org/en-US/" target="_blank" rel="noopener">MDN Web Docs ↗</a>
+          <a class="doc-pill" id="link-cppref" href="https://en.cppreference.com/w/" target="_blank" rel="noopener">cppreference / Python Docs ↗</a>
+          <button class="btn-ghost btn-sm" id="btn-quick-grill">🛡️ Safe AI Grill Prompt</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: 5-MIN GAP LOG & SELF-CHECK -->
+      <section class="card step-card" id="card-step-3">
+        <div class="step-header">
+          <div>
+            <span class="step-badge badge-log" id="badge-time-3">STEP 3 • 5–10 MIN</span>
+            <h2 class="step-title">Self-Check &amp; 1-Line Gap Log</h2>
+          </div>
+          <label class="check-pill">
+            <input type="checkbox" id="chk-step-log" />
+            <span>Done</span>
+          </label>
+        </div>
+
+        <div class="checkpoint-mini">
+          <div class="mini-q-label">🧠 Quick Understanding Check:</div>
+          <p class="mini-q-text" id="day-check-question"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="input-assumed">What I assumed (or froze on):</label>
+          <input type="text" id="input-assumed" class="text-input" placeholder="e.g. Thought bill / people gave 62.5 automatically" />
+        </div>
+        <div class="form-group">
+          <label for="input-actual">What actually happened (the rule I learned):</label>
+          <input type="text" id="input-actual" class="text-input" placeholder="e.g. int / int truncates before assigning to double!" />
+        </div>
+
+        <div class="day-finish-row">
+          <label class="cold-pass-toggle">
+            <input type="checkbox" id="chk-cold-pass" />
+            <span>✅ Passed Real Tests 100% Cold (counts toward 3-in-a-row Phase Gate!)</span>
+          </label>
+          <button class="btn-complete-day" id="btn-complete-day">🎉 Complete Day &amp; Save Log</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: 8-WEEK ROADMAP ==================== -->
+    <main id="view-roadmap" class="view-section hidden">
+      <section class="card summary-banner">
+        <div class="summary-stats">
+          <div>
+            <div class="stat-num" id="stat-days-done">0/40</div>
+            <div class="stat-lbl">Days Done</div>
+          </div>
+          <div>
+            <div class="stat-num" id="stat-cold-streak">0</div>
+            <div class="stat-lbl">Cold Row</div>
+          </div>
+          <div>
+            <div class="stat-num" id="stat-gates-passed">0/4</div>
+            <div class="stat-lbl">Boss Gates</div>
+          </div>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="overall-progress-bar" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <div id="roadmap-phases-container"></div>
+    </main>
+
+    <!-- ==================== TAB 3: MASTERY CHECKPOINTS ==================== -->
+    <main id="view-checkpoints" class="view-section hidden">
+      <section class="card">
+        <div class="section-tag">🎯 PROGRESSION RULE</div>
+        <h2 class="step-title">How You Know You Truly Understand It</h2>
+        <p class="step-desc">
+          Do <strong>not</strong> rush to the next phase just because the calendar moved. Only unlock the next phase after passing <strong>3 cold problems in a row</strong> on Exercism/freeCodeCamp/local tests + checking off that phase's Boss Gate below.
+        </p>
+      </section>
+      <div id="checkpoints-container"></div>
+    </main>
+
+    <!-- ==================== TAB 4: PLATFORMS, GAP JOURNAL & SAFE AI ==================== -->
+    <main id="view-toolkit" class="view-section hidden">
+      <!-- Honest Role of Each Platform -->
+      <section class="card">
+        <div class="section-tag">🧭 HOW YOUR TOOL STACK FITS TOGETHER</div>
+        <h2 class="step-title">Which Website Does What?</h2>
+        <p class="step-desc">This PWA is <strong>only your 50-min traffic controller, timer &amp; mistake journal</strong>. Your real coding and testing happen on these 4 platforms:</p>
+        <div class="stack-guide">
+          <div class="stack-item">
+            <strong>1. Python Tutor (<code>pythontutor.com</code>) — The X-Ray Machine</strong>
+            <p>Never guess what a pointer, loop, or recursive call does. Step forward line-by-line to watch stack frames and heap arrows mutate live (works for C++, Python, and JS).</p>
+          </div>
+          <div class="stack-item">
+            <strong>2. Exercism (<code>exercism.org/dashboard</code>) — Your Daily Gym &amp; Test Suite</strong>
+            <p>Where you submit real C++, Python, or JS exercises against strict unit test suites (plus read top community solutions &amp; request free human mentoring *after* passing cold).</p>
+          </div>
+          <div class="stack-item">
+            <strong>3. freeCodeCamp (<code>freecodecamp.org</code>) — Guided Interactive Lessons &amp; Web/DSA</strong>
+            <p>Use whenever a concept feels completely unfamiliar and Exercism feels too blank-page, or when drilling JS Algorithms, DOM, and responsive web bricks for freelance PWAs.</p>
+          </div>
+          <div class="stack-item">
+            <strong>4. MDN (<code>developer.mozilla.org</code>) &amp; cppreference — Your 10-Min Stuck Rule</strong>
+            <p>Real engineers read official docs instead of asking AI to write code. Look up exact method signatures, return values, and edge cases here when stuck for 10 minutes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Safe Socratic AI Prompt Generator -->
+      <section class="card">
+        <div class="section-tag">🛡️ ZERO-CRUTCH AI REVIEWER</div>
+        <h2 class="step-title">Socratic AI Grill Prompt Builder</h2>
+        <p class="step-desc">
+          Failed an Exercism/freeCodeCamp test after 10 mins of MDN/cppreference + Python Tutor? Paste your attempt below to copy a strict <strong>No-Solution Reviewer Prompt</strong>.
+        </p>
+        <div class="form-group">
+          <label for="grill-problem">Problem / Platform:</label>
+          <input type="text" id="grill-problem" class="text-input" placeholder="e.g. Exercism C++ Leap / fCC Cash Register" />
+        </div>
+        <div class="form-group">
+          <label for="grill-code">My Cold Code Attempt &amp; Failing Test:</label>
+          <textarea id="grill-code" class="text-area" rows="5" placeholder="Paste your code attempt + which Exercism/fCC test failed..."></textarea>
+        </div>
+        <button class="btn-primary full-w" id="btn-copy-custom-grill">📋 Copy Strict Socratic Prompt</button>
+      </section>
+
+      <!-- Gap Journal History -->
+      <section class="card">
+        <div class="step-header">
+          <div>
+            <div class="section-tag">📓 MISTAKE &amp; INSIGHT LOG</div>
+            <h2 class="step-title">My Gap Journal</h2>
+          </div>
+          <button class="btn-ghost btn-sm" id="btn-export-json">⬇️ Backup JSON</button>
+        </div>
+        <p class="step-desc">Review this for 5 minutes before any UP Cebu coding exam — these are YOUR exact blind spots.</p>
+        <div id="gap-journal-list" class="journal-list"></div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">Saved!</div>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-tab active" data-target="view-today">
+        <span class="nav-icon">🧱</span>
+        <span class="nav-lbl">Today</span>
+      </button>
+      <button class="nav-tab" data-target="view-roadmap">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-lbl">8-Wk Plan</span>
+      </button>
+      <button class="nav-tab" data-target="view-checkpoints">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-lbl">Gates</span>
+      </button>
+      <button class="nav-tab" data-target="view-toolkit">
+        <span class="nav-icon">🧭</span>
+        <span class="nav-lbl">Tools &amp; Log</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
